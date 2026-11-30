@@ -318,17 +318,13 @@ if (renovation) {
   };
   picture.addEventListener("pointerdown", (event) => {
     if (controls.hidden || !event.isPrimary || event.button !== 0) return;
-    const direction = getComputedStyle(range).direction === "rtl" ? -1 : 1;
-    drag = {
-      id: event.pointerId, x: event.clientX, value: range.valueAsNumber,
-      percentPerPixel: direction * 100 / picture.clientWidth,
-    };
+    drag = { id: event.pointerId, x: event.clientX, value: range.valueAsNumber, width: picture.clientWidth };
     picture.setPointerCapture(drag.id);
     picture.setAttribute("data-dragging", "");
   });
   picture.addEventListener("pointermove", (event) => {
     if (!drag || drag.id !== event.pointerId) return;
-    const offset = (event.clientX - drag.x) * drag.percentPerPixel;
+    const offset = 100 * (event.clientX - drag.x) / drag.width;
     range.valueAsNumber = Math.max(0, Math.min(100, drag.value + offset));
     render();
   });
