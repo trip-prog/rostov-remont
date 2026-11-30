@@ -27,6 +27,7 @@ const node = (dataset = {}) => {
   const handlers = {}, attributes = {}, classes = new Set();
   return {
     dataset, handlers, attributes, hidden: false,
+    getBoundingClientRect: () => ({ top: 0 }),
     classList: { add: (v) => classes.add(v), remove: (v) => classes.delete(v), toggle: (v, on) => on ? classes.add(v) : classes.delete(v) },
     addEventListener: (event, fn) => { handlers[event] = fn; },
     setAttribute: (key, value) => { attributes[key] = value; },
@@ -56,8 +57,8 @@ const context = {
 };
 runInNewContext(js.slice(js.indexOf('const workFilters =')), context);
 const click = (target, extra = {}) => ({ target: { closest: () => target }, preventDefault() { this.prevented = true; }, ...extra });
-assert.equal((html.match(/class="work-shot"/g) || []).length, 27);
-assert.equal(groups.filter((g) => !g.hidden).length, 5);
+assert.equal((html.match(/class="work-shot"/g) || []).length, photos.length);
+assert.equal(groups.filter((g) => !g.hidden).length, groups.length);
 filters.find((f) => f.dataset.workFilter === "electrical").handlers.click(click());
 assert.deepEqual(groups.filter((g) => !g.hidden).map((g) => g.dataset.workGroup), ["electrical"]);
 assert.match(ids["#work-count"].textContent, /5 фото/);
@@ -67,7 +68,7 @@ window.handlers.hashchange();
 assert.equal(groups.filter((g) => !g.hidden).length, 1, "Unknown hashes must not hide the collection");
 location.hash = "#works";
 window.handlers.hashchange();
-assert.equal(groups.filter((g) => !g.hidden).length, 5);
+assert.equal(groups.filter((g) => !g.hidden).length, groups.length);
 const photo = photos.find((p) => p.dataset.group === "tile");
 const modified = click(photo, { ctrlKey: true });
 document.handlers.click(modified);
@@ -83,7 +84,7 @@ assert.equal(ids["#work-lightbox-counter"].textContent, "1 / 4");
 ids["#work-lightbox-close"].handlers.click();
 assert.equal(dialog.open, false);
 assert.equal(photo.focused, true);
-console.log("27 photographs; filters, hashes, album navigation and focus return passed.");
+console.log(`${photos.length} photographs; filters, hashes, album navigation and focus return passed.`);
 
 // Phone validation accepts familiar local formats without locking the caret.
 const phoneCheck = runInNewContext(js.slice(js.indexOf("const phoneDigits ="), js.indexOf("const phoneInput =")) + "phoneValid");
