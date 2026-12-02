@@ -720,8 +720,13 @@ input,textarea{caret-color:var(--gold-deep)}
 .renovation__picture { position: relative; isolation: isolate; aspect-ratio: 1672/941; overflow: hidden; border-radius: 5px; background: var(--bg-alt); }
 .renovation__frame { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
 .renovation__frame:last-child { visibility: visible; }
+@media (pointer: coarse) and (scripting: enabled) {
+  .renovation__frame:first-child { visibility: visible; }
+  .renovation__frame:last-child { visibility: hidden; }
+  .renovation__picture { --reveal-angle: 264deg; }
+}
 .renovation__frame[data-blend] {
-  mask-image: linear-gradient(96deg, black var(--edge), transparent calc(var(--edge) + 44%));
+  mask-image: linear-gradient(var(--reveal-angle, 96deg), black var(--edge), transparent calc(var(--edge) + 44%));
 }
 .renovation__controls { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
 .renovation__scrub {

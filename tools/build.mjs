@@ -108,7 +108,7 @@ function cinemaStudio() {
 }
 
 function lightStudio() {
-  const frames = Array.from({ length: 6 }, (_, i) => `<img class="renovation__frame" src="img/room/stage-${i}.webp" srcset="img/room/stage-${i}-840.webp 840w, img/room/stage-${i}.webp 1672w" sizes="(max-width: 600px) 145vw, (max-width: 760px) 100vw, 90vw" width="1672" height="941" alt="" decoding="async" fetchpriority="${i === 5 ? "high" : "low"}">`).join("\n");
+  const frames = Array.from({ length: 6 }, (_, i) => `<img class="renovation__frame" src="img/room/stage-${i}.webp" srcset="img/room/stage-${i}-840.webp 840w, img/room/stage-${i}.webp 1672w" sizes="(max-width: 600px) 145vw, (max-width: 760px) 100vw, 90vw" width="1672" height="941" alt="" decoding="async" fetchpriority="${i === 0 || i === 5 ? "high" : "low"}">`).join("\n");
   return `<section class="studio studio--album" aria-labelledby="studio-title">
     <div class="container">
       <div class="studio__intro">

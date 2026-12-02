@@ -281,6 +281,7 @@ if (renovation) {
   const expand = $(".renovation__expand", renovation);
   const dialog = $("#renovation-dialog");
   const loaded = new Set();
+  if (window.matchMedia("(pointer: coarse)").matches) range.value = "0";
   function render() {
     const percent = range.valueAsNumber;
     const position = percent * (frames.length - 1) / 100;
@@ -324,7 +325,8 @@ if (renovation) {
   });
   picture.addEventListener("pointermove", (event) => {
     if (!drag || drag.id !== event.pointerId) return;
-    const offset = 100 * (event.clientX - drag.x) / drag.width;
+    const distance = event.pointerType === "touch" ? drag.x - event.clientX : event.clientX - drag.x;
+    const offset = 100 * distance / drag.width;
     range.valueAsNumber = Math.max(0, Math.min(100, drag.value + offset));
     render();
   });
