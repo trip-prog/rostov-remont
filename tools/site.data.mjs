@@ -25,25 +25,14 @@ export const preview = production && new URL(siteUrl).hostname.endsWith(".test")
 
 // После согласования заполнить phone, phoneHref, email, hours и address (может быть пустым).
 const approvedContacts = null;
-const exampleContacts = {
-  phone: "+7 (863) 310-10-90",
-  phoneHref: "tel:+78633101090",
-  email: "info@rostov-remont.ru",
-  address: "Ростов-на-Дону, пр. Стачки, 20",
-  hours: "Ежедневно, 9:00–20:00",
-};
 if (production && !preview && (!approvedContacts?.phone || !approvedContacts.phoneHref ||
-    !approvedContacts.email || approvedContacts.email === exampleContacts.email ||
-    approvedContacts.phoneHref === exampleContacts.phoneHref)) {
+    !approvedContacts.email || approvedContacts.email === "info@rostov-remont.ru" ||
+    approvedContacts.phoneHref === "tel:+78633101090")) {
   throw new Error("Для запуска согласуйте рабочий телефон и почту. Для локальной проверки используйте домен .test.");
 }
-const testContacts = {
-  phone: "Телефон уточняется", phoneHref: "#zayavka",
-  email: "preview@remont.test", hours: "", address: "",
-};
 export const site = {
   name: brandName, city: "Ростов-на-Дону", since: 2020,
-  ...(production ? (preview ? testContacts : approvedContacts) : exampleContacts),
+  ...(production && !preview ? approvedContacts : {}),
   baseTitle: `Ремонт квартир под ключ в Ростове-на-Дону | ${brandName}`,
 };
 
@@ -455,7 +444,7 @@ export const legalDocs = [
 ];
 
 /* Дата редакции документов в форме. */
-export const legalRevision = "27.07.2026";
+export const legalRevision = "04.12.2026";
 
 /* ===== Этапы работы ===== */
 export const steps = [

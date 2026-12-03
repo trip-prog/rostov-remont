@@ -26,7 +26,7 @@ const closeBtn = $("#menu-close");
 if (drawer && overlay && openBtn) {
   const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
   let lastFocused = null;
-  const background = $$(".header, main, .footer, #cookie-banner");
+  const background = $$(".header, main, .footer");
 
   const isOpen = () => drawer.classList.contains("is-open");
 
@@ -175,65 +175,14 @@ if (form) {
     phone.removeAttribute("aria-invalid");
     const subject = form.elements.namedItem("subject")?.value || "Ремонт квартиры";
     const message = [subject, $("#cf-comment").value.trim(), name.value.trim(), phone.value.trim()].filter(Boolean);
-    if ($("#cf-ads")?.checked) message.push("Согласен получать новости и специальные предложения.");
+    message.push("Даю согласие на обработку персональных данных для ответа на обращение.",
+      "Редакция согласия " + form.elements.namedItem("consent_docs_rev").value + ", " + $("#cf-consent-ts").value);
     const body = message.join("\r\n");
     $(".mail-draft__body", draft).textContent = body;
     mail.href = address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     draft.hidden = false;
     submit.hidden = true;
     mail.focus();
-  });
-}
-
-/* ===== Cookie =====
-   Аналитика на боевом сайте подключается только из loadAnalytics(),
-   то есть после явного «Принять». До этого не грузится ничего. */
-const cookieBanner = $("#cookie-banner");
-if (cookieBanner) {
-  const KEY = "rr_cookie_consent";
-  const TTL = 365 * 24 * 60 * 60 * 1000; // 12 месяцев
-
-  const readChoice = () => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const saved = JSON.parse(raw);
-      if (Date.now() - saved.ts > TTL) {
-        localStorage.removeItem(KEY);
-        return null;
-      }
-      return saved.value;
-    } catch {
-      return null;
-    }
-  };
-
-  const saveChoice = (value) => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ value, ts: Date.now() }));
-    } catch {
-      /* приватный режим — просто не запоминаем выбор */
-    }
-  };
-
-  const loadAnalytics = () => {
-    // Здесь подключается счётчик клиента (Яндекс Метрика).
-    // Демо-сайт аналитику не грузит, поэтому тело пустое.
-  };
-
-  const choice = readChoice();
-  if (choice === "accepted") loadAnalytics();
-  else if (choice !== "declined") cookieBanner.hidden = false;
-
-  $("#cookie-accept").addEventListener("click", () => {
-    saveChoice("accepted");
-    loadAnalytics();
-    cookieBanner.hidden = true;
-  });
-
-  $("#cookie-decline").addEventListener("click", () => {
-    saveChoice("declined");
-    cookieBanner.hidden = true;
   });
 }
 

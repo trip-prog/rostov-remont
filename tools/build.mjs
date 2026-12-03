@@ -493,7 +493,7 @@ function buildContacts(edition) {
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Контакты" }])}
 ${pageHero({ title: "Контакты", lead: "", cta: false })}
 <div class="container contact-layout">
-<section class="section section--contact-details">
+${site.email ? `<section class="section section--contact-details">
   <div class="container">
     <ul class="contact-grid">
       <li class="contact-card"><h2>Позвонить</h2><p class="contact-card__value"><a href="${site.phoneHref}">${site.phone}</a></p><p class="contact-card__note">${site.hours}</p></li>
@@ -501,10 +501,10 @@ ${pageHero({ title: "Контакты", lead: "", cta: false })}
       ${site.address ? `<li class="contact-card"><h2>Встретиться</h2><p class="contact-card__value">${site.address}</p><p class="contact-card__note">По предварительной договорённости</p></li>` : ""}
     </ul>
   </div>
-</section>
-${ctaBlock({ title: "Письмо о ремонте", showContacts: false })}
+</section>` : ""}
+${ctaBlock({ title: site.email ? "Письмо о ремонте" : site.city, note: site.email ? "" : "Телефон и почта появятся после подтверждения.", showContacts: false })}
 </div>`;
-  return page({ edition, title: `Контакты — ${site.name}, Ростов-на-Дону`, description: `Телефон, почта и форма обращения ${site.name}. Обсудите ремонт квартиры в Ростове-на-Дону.`, active: "kontakty", canonical: SITE_URL + "kontakty.html", body });
+  return page({ edition, title: `Контакты — ${site.name}, Ростов-на-Дону`, description: !site.email ? `Контакты ${site.name} в Ростове-на-Дону.` : `Телефон, почта и форма обращения ${site.name}. Обсудите ремонт квартиры в Ростове-на-Дону.`, active: "kontakty", canonical: SITE_URL + "kontakty.html", body });
 }
 
 /* ================= ПРОВЕРКИ ================= */
@@ -566,9 +566,9 @@ async function buildProduction() {
     let html = await readFile(join(ROOT, href), "utf8");
     if (preview) {
       html = html.replace(/<main\b[\s\S]*<\/body>/, `<main class="lp-wrap"><h1>${label}</h1><p>Документ на согласовании.</p></main></body>`);
-    } else if (/Иванов Иван Иванович|616512345678|321619600123456|310-10-90|Стачки, д\. 20/i.test(html) ||
+    } else if (/data-demo-legal|Иванов Иван Иванович|616512345678|321619600123456|310-10-90|Стачки, д\. 20/i.test(html) ||
         (host !== "rostov-remont.ru" && html.includes("rostov-remont.ru"))) {
-      throw new Error(`В ${href} остались примерные данные.`);
+      throw new Error(`Согласуйте документ ${href} для рабочего сайта.`);
     }
     legalPages.set(href, html.replace("</head>", `<link rel="canonical" href="${SITE_URL + href}">\n</head>`));
   }

@@ -8,7 +8,7 @@ import { site, icons, services, categories, mainNav, legalDocs, production, serv
 
 // Версия ссылок на css/js. Поднимается при изменении стилей или скриптов,
 // чтобы у вернувшихся посетителей не осталась старая версия в кэше.
-export const ASSET_VERSION = "41";
+export const ASSET_VERSION = "42";
 
 /** Иконка в единой обёртке: тонкая линия, наследует цвет текста. */
 export const icon = (name, cls = "") =>
@@ -71,7 +71,7 @@ function header(ctx) {
         ${links}
     </nav>
     <div class="header__actions">
-      <a href="${site.phoneHref}" class="header__phone">${site.phone}<small>${site.hours}</small></a>
+      ${site.phone ? `<a href="${site.phoneHref}" class="header__phone">${site.phone}<small>${site.hours || ""}</small></a>` : ""}
       <a href="#zayavka" class="header__cta">Обсудить ремонт</a>
       <button type="button" class="menu-btn" id="menu-open" aria-label="Открыть меню" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
         <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -110,8 +110,8 @@ function drawer(ctx) {
   </div>
 
   <div class="drawer__foot">
-    <a href="${site.phoneHref}" class="drawer__phone">${site.phone}</a>
-    <span class="drawer__hours">${site.hours}</span>
+    ${site.phone ? `<a href="${site.phoneHref}" class="drawer__phone">${site.phone}</a>
+    <span class="drawer__hours">${site.hours || ""}</span>` : ""}
     <a href="${base}kontakty.html" class="btn btn--gold btn--full">Обсудить ремонт</a>
   </div>
 </aside>`;
@@ -145,12 +145,12 @@ function footer(ctx) {
     <div class="footer__brand">
       ${logo(base, " logo--light")}
       <p>С ${site.since} года строим частные дома, проектируем и ремонтируем жильё и коммерческие помещения в Ростове-на-Дону.</p>
-      <div class="footer__contacts">
+      ${site.phone ? `<div class="footer__contacts">
         <a href="${site.phoneHref}" class="footer__phone">${site.phone}</a>
         <a href="mailto:${site.email}">${site.email}</a>
         ${site.address ? `<span>${site.address}</span>` : ""}
-        <span>${site.hours}</span>
-      </div>
+        <span>${site.hours || ""}</span>
+      </div>` : ""}
     </div>
     <nav class="footer__map" aria-label="Карта сайта">
       ${columns}
@@ -205,16 +205,6 @@ ${body}
 ${footer(ctx)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-${production ? "" : `<div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Использование файлов cookie" hidden>
-  <p class="cookie__text">
-    Разрешить аналитические cookie? <a href="${base}legal/cookie.html">Подробнее о cookie</a>
-  </p>
-  <div class="cookie__actions">
-    <button type="button" class="btn btn--ghost btn--sm" id="cookie-decline">Отклонить</button>
-    <button type="button" class="btn btn--gold btn--sm" id="cookie-accept">Принять</button>
-  </div>
-</div>`}
 
 <noscript><style>.menu-btn,.cta-form{display:none}.header__inner{height:auto;flex-wrap:wrap;padding-block:12px}.header .nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px}</style></noscript>
 <script src="${base}js/main.js?v=${ASSET_VERSION}" defer></script>

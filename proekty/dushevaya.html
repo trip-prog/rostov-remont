@@ -15,8 +15,8 @@
   <meta property="og:locale" content="ru_RU">
   <link rel="canonical" href="https://trip-prog.github.io/rostov-remont/proekty/dushevaya.html">
   <link rel="preload" href="../fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css?v=41">
-  <link rel="stylesheet" href="../css/style.css?v=41">
+  <link rel="stylesheet" href="../fonts/fonts.css?v=42">
+  <link rel="stylesheet" href="../css/style.css?v=42">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d9bc8c%22%2F%3E%3Cpath%20d%3D%22M9%2022V13l7-5%207%205v9%22%20fill%3D%22none%22%20stroke%3D%22%23292722%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 </head>
 <body data-page="portfolio">
@@ -35,7 +35,7 @@
         <a href="../kontakty.html" class="nav__link">Контакты</a>
     </nav>
     <div class="header__actions">
-      <a href="tel:+78633101090" class="header__phone">+7 (863) 310-10-90<small>Ежедневно, 9:00–20:00</small></a>
+
       <a href="#zayavka" class="header__cta">Обсудить ремонт</a>
       <button type="button" class="menu-btn" id="menu-open" aria-label="Открыть меню" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
         <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -66,8 +66,7 @@
   </div>
 
   <div class="drawer__foot">
-    <a href="tel:+78633101090" class="drawer__phone">+7 (863) 310-10-90</a>
-    <span class="drawer__hours">Ежедневно, 9:00–20:00</span>
+
     <a href="../kontakty.html" class="btn btn--gold btn--full">Обсудить ремонт</a>
   </div>
 </aside>
@@ -124,13 +123,9 @@
       <div class="cta-card__text">
         <h2 class="section__title">Обсудить похожий ремонт</h2>
 
-        <ul class="cta-card__contacts">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><a href="tel:+78633101090">+7 (863) 310-10-90</a></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg><a href="mailto:info@rostov-remont.ru">info@rostov-remont.ru</a></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Ростов-на-Дону, пр. Стачки, 20</span></li>
-        </ul>
+
       </div>
-      <form class="cta-form" id="contact-form" novalidate>
+      <fieldset class="cta-form" disabled aria-label="Приём заявок закрыт">
         <input type="hidden" name="subject" value="Душевая с отделкой под дерево">
         <label class="field">
           <span>Ваше имя</span>
@@ -145,19 +140,8 @@
           <span>Комментарий <i>(необязательно)</i></span>
           <textarea name="comment" id="cf-comment" rows="2" placeholder="Душевая с отделкой под дерево, например: двушка в новостройке"></textarea>
         </label>
-        <label class="consent">
-          <input type="checkbox" name="consent_pd" id="cf-consent" required>
-          <span>Я даю <a href="../legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю условия <a href="../legal/privacy.html" target="_blank" rel="noopener">Политики конфиденциальности</a></span>
-        </label>
-        <label class="consent consent--optional">
-          <input type="checkbox" name="consent_ads" id="cf-ads">
-          <span>Согласен получать новости и специальные предложения</span>
-        </label>
-        <input type="hidden" name="consent_ts" id="cf-consent-ts">
-        <input type="hidden" name="consent_docs_rev" value="27.07.2026">
-        <button type="submit" class="btn btn--gold btn--full" id="cf-submit" disabled aria-disabled="true">Подготовить письмо</button>
-        <div class="mail-draft" hidden><p class="mail-draft__body"></p><a class="btn btn--gold" id="cf-mail" href="mailto:info@rostov-remont.ru">Открыть в почте</a></div>
-      </form>
+        <button type="button" class="btn btn--gold btn--full" disabled>Приём заявок закрыт</button>
+      </fieldset>
     </div>
   </div>
 </section>
@@ -168,12 +152,7 @@
     <div class="footer__brand">
       <a href="../index.html" class="logo logo--light" aria-label="ROSTOV REMONT, на главную"><span class="wordmark" aria-hidden="true">rostov<span class="wordmark__slash">/</span>remont</span></a>
       <p>С 2020 года строим частные дома, проектируем и ремонтируем жильё и коммерческие помещения в Ростове-на-Дону.</p>
-      <div class="footer__contacts">
-        <a href="tel:+78633101090" class="footer__phone">+7 (863) 310-10-90</a>
-        <a href="mailto:info@rostov-remont.ru">info@rostov-remont.ru</a>
-        <span>Ростов-на-Дону, пр. Стачки, 20</span>
-        <span>Ежедневно, 9:00–20:00</span>
-      </div>
+
     </div>
     <nav class="footer__map" aria-label="Карта сайта">
       <div class="footer__col">
@@ -218,17 +197,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Использование файлов cookie" hidden>
-  <p class="cookie__text">
-    Разрешить аналитические cookie? <a href="../legal/cookie.html">Подробнее о cookie</a>
-  </p>
-  <div class="cookie__actions">
-    <button type="button" class="btn btn--ghost btn--sm" id="cookie-decline">Отклонить</button>
-    <button type="button" class="btn btn--gold btn--sm" id="cookie-accept">Принять</button>
-  </div>
-</div>
-
 <noscript><style>.menu-btn,.cta-form{display:none}.header__inner{height:auto;flex-wrap:wrap;padding-block:12px}.header .nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px}</style></noscript>
-<script src="../js/main.js?v=41" defer></script>
+<script src="../js/main.js?v=42" defer></script>
 </body>
 </html>

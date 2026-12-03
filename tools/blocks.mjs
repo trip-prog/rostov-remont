@@ -3,7 +3,7 @@
  * Каждая функция возвращает готовый HTML-фрагмент.
  */
 
-import { site, services, steps, advantages, videoProjects, legalRevision, production } from "./site.data.mjs";
+import { site, services, steps, advantages, videoProjects, legalRevision } from "./site.data.mjs";
 import { icon } from "./layout.mjs";
 
 export function photoImage(photo, { base = "", className = "", loading = "lazy", priority = "auto" } = {}) {
@@ -249,13 +249,13 @@ export function ctaBlock({ base = "", title = "Обсудить ремонт", n
       <div class="cta-card__text">
         <h2 class="section__title">${title}</h2>
         ${note ? `<p class="section__note">${note}</p>` : ""}
-        ${showContacts ? `<ul class="cta-card__contacts">
+        ${showContacts && site.email ? `<ul class="cta-card__contacts">
           <li>${icon("phone")}<a href="${site.phoneHref}">${site.phone}</a></li>
           <li>${icon("mail")}<a href="mailto:${site.email}">${site.email}</a></li>
           ${site.address ? `<li>${icon("pin")}<span>${site.address}</span></li>` : ""}
         </ul>` : ""}
       </div>
-      <form class="cta-form" id="contact-form" novalidate>
+      ${site.email ? '<form class="cta-form" id="contact-form" novalidate>' : '<fieldset class="cta-form" disabled aria-label="Приём заявок закрыт">'}
         ${subject ? `<input type="hidden" name="subject" value="${subject}">` : ""}
         <label class="field">
           <span>Ваше имя</span>
@@ -270,19 +270,17 @@ export function ctaBlock({ base = "", title = "Обсудить ремонт", n
           <span>Комментарий <i>(необязательно)</i></span>
           <textarea name="comment" id="cf-comment" rows="2" placeholder="${subject ? subject + ", " : ""}например: двушка в новостройке"></textarea>
         </label>
-        <label class="consent">
+        ${site.email ? `<label class="consent">
           <input type="checkbox" name="consent_pd" id="cf-consent" required>
-          <span>Я даю <a href="${base}legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю условия <a href="${base}legal/privacy.html" target="_blank" rel="noopener">Политики конфиденциальности</a></span>
+          <span>Я даю <a href="${base}legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
         </label>
-        ${production ? "" : `<label class="consent consent--optional">
-          <input type="checkbox" name="consent_ads" id="cf-ads">
-          <span>Согласен получать новости и специальные предложения</span>
-        </label>`}
+        <p class="cta-form__note"><a href="${base}legal/privacy.html" target="_blank" rel="noopener">Политика обработки персональных данных</a></p>
         <input type="hidden" name="consent_ts" id="cf-consent-ts">
         <input type="hidden" name="consent_docs_rev" value="${legalRevision}">
         <button type="submit" class="btn btn--gold btn--full" id="cf-submit" disabled aria-disabled="true">Подготовить письмо</button>
         <div class="mail-draft" hidden><p class="mail-draft__body"></p><a class="btn btn--gold" id="cf-mail" href="mailto:${site.email}">Открыть в почте</a></div>
-      </form>
+      </form>` : `<button type="button" class="btn btn--gold btn--full" disabled>Приём заявок закрыт</button>
+      </fieldset>`}
     </div>
   </div>
 </section>`;
