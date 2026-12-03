@@ -9,7 +9,7 @@ import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-import { site, services, categories, workGroups, serviceBySlug, legalDocs } from "./site.data.mjs";
+import { site, services, categories, workGroups, serviceBySlug, legalDocs, production, preview, siteUrl as SITE_URL } from "./site.data.mjs";
 import { apartments, apartmentTour } from "./apartments.mjs";
 import { page, breadcrumbs, icon } from "./layout.mjs";
 import {
@@ -19,9 +19,34 @@ import {
 } from "./blocks.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE_URL = "https://trip-prog.github.io/rostov-remont/";
+
+
+const legacy = {
+  "uslugi/kuhnya.html": "uslugi/",
+  "uslugi/vannaya.html": "portfolio.html#kvartiry",
+  "uslugi/balkon.html": "uslugi/",
+};
+const indexed = new Set();
+const assets = new Set();
 
 async function emit(output, relPath, html) {
+  if (production) {
+    html = html.replace(/href="([^"]*?)index\.html(?=["?#])/g, (_, dir) => `href="${dir || "./"}`);
+    if (html.includes('<meta name="robots" content="index, follow">')) {
+      const expected = SITE_URL + relPath.replace(/index\.html$/, "");
+      if (!html.includes(`<link rel="canonical" href="${expected}">`)) throw new Error(relPath);
+      indexed.add(expected);
+    }
+    // Копировать только медиа, используемые первой версией (включая варианты srcset).
+    for (const [, attribute, value] of html.matchAll(/\s(src|srcset|poster|data-film|data-poster)="([^"]+)"/g)) {
+      const paths = attribute === "srcset" ? value.split(",").map((v) => v.trim().replace(/\s+\d+w$/, "")) : [value];
+      for (const path of paths) {
+        const url = new URL(path, SITE_URL + relPath);
+        const file = decodeURIComponent(url.pathname.slice(1));
+        if (/^(media|img|работы)\//.test(file)) assets.add(file);
+      }
+    }
+  }
   const full = join(output, relPath);
   await mkdir(dirname(full), { recursive: true });
   await writeFile(full, html.replace(/[ \t]+$/gm, ""), "utf8");
@@ -112,7 +137,7 @@ function lightStudio() {
   return `<section class="studio studio--album" aria-labelledby="studio-title">
     <div class="container">
       <div class="studio__intro">
-        <div class="studio__place"><h1 id="studio-title">Ремонт квартир</h1><p>в Ростове-на-Дону</p></div>
+        <div class="studio__place"><h1 id="studio-title">Ремонт квартир <span>под ключ в Ростове-на-Дону</span></h1></div>
         <div class="studio__actions"><a class="btn btn--sun" href="tseny.html#raschet">Рассчитать стоимость</a><a class="studio__work-link" href="#objects">Смотреть работы</a></div>
       </div>
       <div class="renovation" id="assembly">
@@ -166,7 +191,7 @@ ${cinema ? cinemaStudio() : lightStudio()}
   </div>
 </section>
 ${ctaBlock({ title: "Обсудить ремонт" })}`;
-  return page({ edition, title: site.baseTitle, description: "Строим частные дома и ремонтируем квартиры и коммерческие помещения в Ростове-на-Дону. Фотографии наших работ и расчёт стоимости.", active: "index", canonical: SITE_URL, body });
+  return page({ edition, title: site.baseTitle, description: "Ремонт квартир под ключ в Ростове-на-Дону. Сравните варианты для новостроек и вторичного жилья, посмотрите готовые квартиры и рассчитайте стоимость по площади.", active: "index", canonical: SITE_URL, body });
 }
 
 /* ================= КАТАЛОГ УСЛУГ ================= */
@@ -202,7 +227,7 @@ ${groups}
 ${ctaBlock({ base: "../" })}`;
 
   return page({ edition,
-    title: `Услуги — ремонт квартир и отдельные виды работ | ${site.name}`,
+    title: `Ремонт и отделочные работы в Ростове-на-Дону | ${site.name}`,
     description: "Ремонт новостроек и вторичного жилья в Ростове-на-Дону, косметический ремонт и отдельные работы. Цены за работу и с материалами.",
     base: "../",
     active: "uslugi/",
@@ -213,6 +238,13 @@ ${ctaBlock({ base: "../" })}`;
 
 /* ================= СТРАНИЦА УСЛУГИ ================= */
 function buildService(s, edition) {
+  const examples = s.examples.map((id) => workGroups.find((group) => group.id === id));
+  const workLinks = examples.map((group) => `<a href="../portfolio.html#work-${group.id}">${group.title}</a>`);
+  if (["plitka", "santehnika"].includes(s.slug)) {
+    workLinks.push('<a href="../proekty/dushevaya.html">Душевая с отделкой под дерево</a>');
+  }
+  if (!workLinks.length) workLinks.push('<a href="../portfolio.html">Фото и видео наших работ</a>');
+  const prices = s.offers?.map((offer) => ({ n: offer.label, u: "м²", p: offer.amount }));
   const includes = s.includes
     .map(
       (it) => `<li>
@@ -232,7 +264,7 @@ ${breadcrumbs([
 ${pageHero({
   title: edition === "light" ? s.title.replace("Электромонтаж", "Электро&shy;монтаж").replace("Сантехническ", "Сан&shy;техническ") : s.title,
   lead: s.lead,
-  facts: s.offers ? s.offers.map((offer) => ({ b: offer.price, s: offer.label })) : [{ b: s.price, s: "стоимость работ" }],
+  facts: s.offers ? s.offers.map((offer) => ({ b: offer.price, s: offer.label })) : [{ b: s.price, s: s.category === "works" ? "единица расчёта уточняется" : "стоимость работ" }],
   photo: s.photo,
   priceHref: s.offers ? `../tseny.html?usluga=${s.slug}#raschet` : "",
   base: "../",
@@ -242,11 +274,12 @@ ${pageHero({
 <section class="section">
   <div class="container">
     ${sectionHead({
-      title: "Что входит в услугу",
+      title: "Состав работ",
     })}
     <ul class="includes">
       ${includes}
     </ul>
+    <nav class="section-jumps" aria-label="Примеры работ">${workLinks.join(" ")}</nav>
   </div>
 </section>
 
@@ -258,11 +291,8 @@ ${pageHero({
       link: { href: "../tseny.html", label: "Полный прайс-лист" },
       row: true,
     })}
-    ${priceTable([
-      ...(s.offers || []).map((offer) => ({ n: offer.label, u: "м²", p: offer.amount })),
-      ...s.priceRows,
-    ])}
-    <p class="price-note">${icon("doc")} Смета фиксируется договором. Если объём работ вырастет, изменения оформляются допсоглашением — до того, как мастера приступят.</p>
+    ${prices ? priceTable(prices) : `<p>${s.menu} · ${s.price}</p>`}
+    <p class="price-note">${icon("doc")} ${s.category === "works" ? "Единицу расчёта и состав работ уточняем при подготовке сметы." : "Перечень работ и материалов зависит от состояния помещения."}</p>
   </div>
 </section>
 
@@ -289,8 +319,10 @@ ${relatedBlock(s.related, "")}
 ${ctaBlock({ base: "../", title: "Обсудить ремонт", subject: s.menu })}`;
 
   return page({ edition,
-    title: `${s.title} в Ростове-на-Дону — цена ${s.price} | ${site.name}`,
-    description: s.description,
+    title: `${s.title} в Ростове-на-Дону | ${site.name}`,
+    description: s.offers
+      ? `${s.title} в Ростове-на-Дону. ${s.offers.map((offer) => `${offer.label} ${offer.price}`).join(". ")}. Состав работ и расчёт по площади.`
+      : `${s.title} в Ростове-на-Дону. ${s.lead}`,
     base: "../",
     active: "uslugi-item",
     slug: s.slug,
@@ -309,12 +341,14 @@ ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Пор
   <nav class="portfolio-jumps" aria-label="Разделы портфолио"><a class="video-jump" href="#works">Виды работ</a><a class="video-jump" href="#videos">Видеообзоры ${icon("arrow")}</a></nav>
 </div></header>
 <section class="featured-apartments container" id="kvartiry" aria-label="Квартиры после ремонта">
+  <h2 class="section__title section__head">Ванные комнаты после ремонта</h2>
   ${apartmentCards({ eager: true })}
+  <nav class="section-jumps" aria-label="Работы в ванной"><a href="uslugi/plitka.html">Укладка плитки</a><a href="uslugi/santehnika.html">Сантехнические работы</a><a href="tseny.html#price-works">Цены на работы</a></nav>
 </section>
 <section class="section section--alt" id="videos"><div class="container">${sectionHead({ title: "Видео готовых квартир" })}${videoGrid()}</div></section>
 <section class="section section--works" id="works"><div class="container">${sectionHead({ title: "Виды работ" })}${workGallery(groups)}</div></section>
 ${ctaBlock({ title: "Обсудить похожий ремонт" })}`;
-  return page({ edition, title: `Наши работы — ${site.name}`, description: "Квартиры после ремонта, видеообзоры и фотографии с объектов: отделка, сантехника, электрика и подготовка стен.", active: "portfolio", canonical: SITE_URL + "portfolio.html", body });
+  return page({ edition, title: `Фото и видео ремонта квартир в Ростове-на-Дону | ${site.name}`, description: "Фотографии ванных комнат после ремонта, видеообзоры квартир и примеры работ по укладке плитки, сантехнике, электрике и подготовке стен.", active: "portfolio", canonical: SITE_URL + "portfolio.html", body });
 }
 
 function buildApartment(apartment, next, edition) {
@@ -326,6 +360,10 @@ ${breadcrumbs([{ href: "../index.html", label: "Главная" }, { href: "../p
 <section class="container apartment-story${film ? " apartment-story--tour" : ""}">
   <h1 class="page-hero__title">${apartment.title}</h1>
   ${film || `<div class="apartment-spread">${shots}</div>`}
+  <nav class="section-jumps" aria-label="Услуги и цены">
+    ${film ? '<a href="../uslugi/index.html">Варианты ремонта квартиры</a>' : '<a href="../uslugi/plitka.html">Укладка плитки</a><a href="../uslugi/santehnika.html">Сантехника</a>'}
+    <a href="../tseny.html">Цены на ремонт</a>
+  </nav>
   <nav class="apartment-bottom" aria-label="Другие работы">
     <a class="text-link" href="../portfolio.html#kvartiry">Все работы</a>
     <a class="link-arrow" href="${next.slug}.html">${next.title} ${icon("arrow")}</a>
@@ -364,7 +402,7 @@ function buildPrices(edition) {
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Цены" }])}
 
 ${pageHero({
-  title: "Стоимость ремонта",
+  title: "Цены на ремонт квартир",
   lead: "",
   cta: false,
 })}
@@ -392,21 +430,20 @@ ${tables}
 
 <section class="section section--alt">
   <div class="container container--narrow">
-    ${sectionHead({ title: "Что влияет на стоимость" })}
+    ${sectionHead({ title: "Как рассчитать стоимость" })}
     ${faqBlock([
-      { q: "Смета может вырасти в процессе?", a: "Только если меняется объём работ — например, вы решили перенести стену, которой не было в проекте. Такие изменения оформляются допсоглашением с новой ценой до начала работ. Сама по себе, «из-за подорожания», смета не растёт." },
-      { q: "Материалы вы закупаете или я?", a: "Как удобнее. Обычно закупаем мы: есть оптовые цены у поставщиков, условия закупки согласуем заранее. Все чеки передаём вам. Если хотите покупать сами — дадим точную спецификацию с количеством." },
-      { q: "Когда и сколько платить?", a: "Предоплаты за работы нет. Платите по факту закрытия каждого этапа: приняли черновые — оплатили черновые. Если материалы входят в заказ, порядок их оплаты согласуем в смете." },
-      { q: "Что входит в гарантию 5 лет?", a: "Все работы, которые мы выполнили: отделка, стяжка, плитка, разводка электрики и воды. Не покрываются повреждения от эксплуатации, аварий у соседей и работы, которые после нас переделывал кто-то другой." },
+      { q: "Как работает калькулятор?", a: "Площадь квартиры умножается на ставку выбранного варианта. Если ставка указана со словом «от», результат показывает начальную стоимость." },
+      { q: "Как сравнить стоимость с материалами и без них?", a: "Укажите одну и ту же площадь и переключите вариант расчёта. Конкретные материалы, объёмы и подготовку основания уточняем по объекту." },
     ])}
+    <nav class="section-jumps" aria-label="Примеры ремонта"><a href="portfolio.html#videos">Видео квартир после ремонта</a><a href="portfolio.html#kvartiry">Отделка ванных комнат</a></nav>
   </div>
 </section>
 
 ${ctaBlock({ title: "Обсудить смету" })}`;
 
   return page({ edition,
-    title: `Цены на ремонт квартир в Ростове-на-Дону — прайс-лист 2026 | ${site.name}`,
-    description: "Цены на ремонт квартир в Ростове-на-Дону с материалами и за работу. Подробные расценки на услуги, условия расчёта и ответы на вопросы.",
+    title: `Цены на ремонт квартир в Ростове-на-Дону за м² | ${site.name}`,
+    description: "Цены на ремонт квартир в Ростове-на-Дону с материалами и за работу. Калькулятор по площади для новостроек, вторичного жилья и косметического ремонта.",
     active: "tseny",
     canonical: SITE_URL + "tseny.html",
     body,
@@ -420,8 +457,8 @@ function buildAbout(edition) {
   const principles = [
     { t: "Сначала разбираемся в задаче", d: "Обсуждаем планировку, привычки и бюджет. Например, где будет рабочий стол, сколько розеток нужно на кухне и что делать со старой отделкой." },
     { t: "Записываем договорённости", d: "В смете фиксируем объём работ, материалы и стоимость. Если планы меняются, сначала согласуем новую задачу и её цену." },
-    { t: "Показываем то, что будет скрыто", d: "Фотографируем проводку и трубы до отделки. Так понятно, что сделано внутри стен и где проходят коммуникации." },
-    { t: "Принимаем работу вместе", d: "Проходим по помещениям, проверяем отделку, свет и сантехнику. Замечания записываем, чтобы ничего не потерялось в разговоре." },
+    { t: "Показываем то, что будет скрыто", d: "В портфолио можно увидеть проводку и трубы до отделки." },
+    { t: "Принимаем работу вместе", d: "Проходим по помещениям, проверяем отделку, свет и сантехнику." },
   ];
   const body = `
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "О компании" }])}
@@ -439,7 +476,7 @@ ${pageHero({
 <section class="section">
   <div class="container about-detail">
     <figure>${photoImage(plumbing.photos[0])}</figure>
-    <div><h2 class="section__title">Показываем скрытые работы</h2><p class="section__note">До укладки плитки фотографируем разводку труб и проводку.</p><a href="portfolio.html#work-plumbing" class="text-link">Рассмотреть инженерные работы</a></div>
+    <div><h2 class="section__title">Показываем скрытые работы</h2><p class="section__note">В альбоме собраны фотографии труб и коллекторов до отделки.</p><a href="portfolio.html#work-plumbing" class="text-link">Рассмотреть инженерные работы</a></div>
   </div>
 </section>
 ${ctaBlock({ title: "Обсудить ремонт" })}`;
@@ -461,7 +498,7 @@ ${pageHero({ title: "Контакты", lead: "", cta: false })}
     <ul class="contact-grid">
       <li class="contact-card"><h2>Позвонить</h2><p class="contact-card__value"><a href="${site.phoneHref}">${site.phone}</a></p><p class="contact-card__note">${site.hours}</p></li>
       <li class="contact-card"><h2>Написать</h2><p class="contact-card__value"><a href="mailto:${site.email}">${site.email}</a></p><p class="contact-card__note">Можно приложить план квартиры</p></li>
-      <li class="contact-card"><h2>Встретиться</h2><p class="contact-card__value">${site.address}</p><p class="contact-card__note">По предварительной договорённости</p></li>
+      ${site.address ? `<li class="contact-card"><h2>Встретиться</h2><p class="contact-card__value">${site.address}</p><p class="contact-card__note">По предварительной договорённости</p></li>` : ""}
     </ul>
   </div>
 </section>
@@ -482,7 +519,7 @@ function validate() {
       if (r === s.slug) problems.push(`${s.slug}: ссылается сама на себя`);
     });
     if (!s.faq.length) problems.push(`${s.slug}: нет вопросов в FAQ`);
-    if (!s.priceRows.length) problems.push(`${s.slug}: пустой прайс`);
+    if (!s.price) problems.push(`${s.slug}: пустой прайс`);
   });
 
   const dup = services.map((s) => s.slug).filter((v, i, a) => a.indexOf(v) !== i);
@@ -504,10 +541,11 @@ async function buildEdition(edition, output) {
   for (const service of services) {
     await emit(output, `uslugi/${service.slug}.html`, buildService(service, edition));
   }
-  // Ранее опубликованные адреса ведут в действующий каталог.
-  const catalogRedirect = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0;url=index.html"><link rel="canonical" href="${SITE_URL}uslugi/"><title>Услуги — ${site.name}</title></head><body><a href="index.html">Перейти в каталог услуг</a></body></html>`;
-  for (const slug of ["kuhnya", "vannaya", "balkon"]) {
-    await emit(output, `uslugi/${slug}.html`, catalogRedirect);
+  // Запасные HTML-переходы для статического хостинга. Серверные 301 строятся по той же карте.
+  for (const [path, target] of Object.entries(legacy)) {
+    const href = target === "uslugi/" ? "./" : "../" + target;
+    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0;url=${href}"><link rel="canonical" href="${SITE_URL + target.split("#")[0]}"><title>Страница переехала | ${site.name}</title></head><body><a href="${href}">Перейти на страницу</a></body></html>`;
+    await emit(output, path, html);
   }
   await emit(output, "portfolio.html", buildPortfolio(edition));
   for (const [index, apartment] of apartments.entries()) {
@@ -519,17 +557,68 @@ async function buildEdition(edition, output) {
   await emit(output, "kontakty.html", buildContacts(edition));
 }
 
-await buildEdition("light", ROOT);
+async function buildProduction() {
+  const directory = join(ROOT, "dist", preview ? "preview" : "production");
+  const output = join(directory, "public");
+  const host = new URL(SITE_URL).hostname;
+  const legalPages = new Map();
+  for (const { href, label } of legalDocs) {
+    let html = await readFile(join(ROOT, href), "utf8");
+    if (preview) {
+      html = html.replace(/<main\b[\s\S]*<\/body>/, `<main class="lp-wrap"><h1>${label}</h1><p>Документ на согласовании.</p></main></body>`);
+    } else if (/Иванов Иван Иванович|616512345678|321619600123456|310-10-90|Стачки, д\. 20/i.test(html) ||
+        (host !== "rostov-remont.ru" && html.includes("rostov-remont.ru"))) {
+      throw new Error(`В ${href} остались примерные данные.`);
+    }
+    legalPages.set(href, html.replace("</head>", `<link rel="canonical" href="${SITE_URL + href}">\n</head>`));
+  }
+  await buildEdition("light", output);
+  for (const [path, html] of legalPages) await emit(output, path, html);
+  for (const file of ["css", "js", "fonts", ...assets]) {
+    await cp(join(ROOT, file), join(output, file), { recursive: true });
+  }
+  const urls = Array.from(indexed, (url) => `  <url><loc>${url}</loc></url>`).join("\n");
+  await writeFile(join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`);
+  await writeFile(join(output, "robots.txt"), `User-agent: *
+Allow: /
 
-// Автономный второй вариант: все относительные ссылки работают и в отдельной папке.
-const cinemaOutput = join(ROOT, "dist", "cinema");
-await mkdir(cinemaOutput, { recursive: true });
-for (const dir of ["css", "fonts", "img", "js", "media", "работы"]) {
-  await cp(join(ROOT, dir), join(cinemaOutput, dir), { recursive: true });
+Sitemap: ${SITE_URL}sitemap.xml
+`);
+  const redirects = { "index.html": "", "uslugi/index.html": "uslugi/", "uslugi": "uslugi/", ...legacy };
+  const rules = Object.entries(redirects).map(([from, to]) => {
+    const [path, hash] = to.split("#");
+    return `  redir /${from} "/${path}{?query}${hash ? "#" + hash : ""}" 301`;
+  }).join("\n");
+  const address = preview ? "http://127.0.0.1:4390" : SITE_URL.slice(0, -1);
+  await writeFile(join(directory, "Caddyfile"), `${preview ? "{\n  admin off\n}\n" : ""}${address} {
+${preview ? "  bind 127.0.0.1" : ""}
+  root * public
+${rules}
+  file_server
 }
-for (const { href } of legalDocs) {
-  const legal = await readFile(join(ROOT, href), "utf8");
-  await emit(cinemaOutput, href, legal.replace('<html lang="ru" data-edition="light">', '<html lang="ru" data-edition="cinema">'));
+`);
+  console.log(`Канонических страниц в Sitemap — ${indexed.size} для ${SITE_URL} в ${output}`);
 }
-await buildEdition("cinema", cinemaOutput);
-console.log("Собраны светлая и кинематографическая версии.");
+
+if (production) {
+  await buildProduction();
+} else {
+  await buildEdition("light", ROOT);
+
+  // Автономный второй вариант: все относительные ссылки работают и в отдельной папке.
+  const cinemaOutput = join(ROOT, "dist", "cinema");
+  await mkdir(cinemaOutput, { recursive: true });
+  for (const dir of ["css", "fonts", "img", "js", "media", "работы"]) {
+    await cp(join(ROOT, dir), join(cinemaOutput, dir), { recursive: true });
+  }
+  for (const { href } of legalDocs) {
+    const legal = await readFile(join(ROOT, href), "utf8");
+    await emit(cinemaOutput, href, legal.replace('<html lang="ru" data-edition="light">', '<html lang="ru" data-edition="cinema">'));
+  }
+  await buildEdition("cinema", cinemaOutput);
+  console.log("Собраны светлая и кинематографическая версии.");
+}

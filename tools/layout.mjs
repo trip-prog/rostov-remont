@@ -4,11 +4,11 @@
  * ("" для корневых страниц, "../" для страниц внутри /uslugi/).
  */
 
-import { site, icons, services, categories, mainNav, legalDocs } from "./site.data.mjs";
+import { site, icons, services, categories, mainNav, legalDocs, production, serviceBySlug, siteUrl } from "./site.data.mjs";
 
 // Версия ссылок на css/js. Поднимается при изменении стилей или скриптов,
 // чтобы у вернувшихся посетителей не осталась старая версия в кэше.
-export const ASSET_VERSION = "40";
+export const ASSET_VERSION = "41";
 
 /** Иконка в единой обёртке: тонкая линия, наследует цвет текста. */
 export const icon = (name, cls = "") =>
@@ -18,12 +18,27 @@ const logo = (base, modifier = "") =>
   `<a href="${base}index.html" class="logo${modifier}" aria-label="${site.name}, на главную"><span class="wordmark" aria-hidden="true">rostov<span class="wordmark__slash">/</span>remont</span></a>`;
 
 /* ===== <head> ===== */
-function head({ title, description, base, canonical }) {
+function head({ title, description, base, canonical, edition, slug }) {
+  const indexable = production && edition === "light";
+  const verification = indexable && canonical === siteUrl ? process.env.YANDEX_VERIFICATION : "";
+  if (verification && !/^[a-zA-Z0-9_-]+$/.test(verification)) throw new Error("Invalid Yandex verification code");
+  const service = serviceBySlug[slug];
+  const schema = {
+    "@context": "https://schema.org", "@type": "WebPage",
+    url: canonical, name: title, description, inLanguage: "ru",
+    isPartOf: { "@type": "WebSite", name: site.name, url: siteUrl },
+  };
+  if (service) schema.mainEntity = {
+    "@type": "Service", name: service.title, areaServed: site.city,
+    provider: { "@type": "Organization", name: site.name, url: siteUrl },
+  };
   const favicon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d9bc8c"/><path d="M9 22V13l7-5 7 5v9" fill="none" stroke="#292722" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
   return `  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${title}</title>
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="${indexable ? "index, follow" : "noindex, follow"}">
+  ${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>` : ""}
+  ${verification ? `<meta name="yandex-verification" content="${verification}">` : ""}
   <meta name="description" content="${description}">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="${title}">
@@ -56,7 +71,7 @@ function header(ctx) {
         ${links}
     </nav>
     <div class="header__actions">
-      <a href="${site.phoneHref}" class="header__phone">${site.phone}<small>Ежедневно, 9:00–20:00</small></a>
+      <a href="${site.phoneHref}" class="header__phone">${site.phone}<small>${site.hours}</small></a>
       <a href="#zayavka" class="header__cta">Обсудить ремонт</a>
       <button type="button" class="menu-btn" id="menu-open" aria-label="Открыть меню" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
         <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -133,7 +148,7 @@ function footer(ctx) {
       <div class="footer__contacts">
         <a href="${site.phoneHref}" class="footer__phone">${site.phone}</a>
         <a href="mailto:${site.email}">${site.email}</a>
-        <span>${site.address}</span>
+        ${site.address ? `<span>${site.address}</span>` : ""}
         <span>${site.hours}</span>
       </div>
     </div>
@@ -173,7 +188,7 @@ export function page({ title, description, base = "", active = "", slug = "", ca
   return `<!DOCTYPE html>
 <html lang="ru" data-edition="${edition}">
 <head>
-${head({ title, description, base, canonical, edition })}
+${head({ title, description, base, canonical, edition, slug })}
 </head>
 <body data-page="${active}">
 
@@ -191,7 +206,7 @@ ${footer(ctx)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Использование файлов cookie" hidden>
+${production ? "" : `<div class="cookie" id="cookie-banner" role="dialog" aria-live="polite" aria-label="Использование файлов cookie" hidden>
   <p class="cookie__text">
     Разрешить аналитические cookie? <a href="${base}legal/cookie.html">Подробнее о cookie</a>
   </p>
@@ -199,7 +214,7 @@ ${footer(ctx)}
     <button type="button" class="btn btn--ghost btn--sm" id="cookie-decline">Отклонить</button>
     <button type="button" class="btn btn--gold btn--sm" id="cookie-accept">Принять</button>
   </div>
-</div>
+</div>`}
 
 <noscript><style>.menu-btn,.cta-form{display:none}.header__inner{height:auto;flex-wrap:wrap;padding-block:12px}.header .nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px}</style></noscript>
 <script src="${base}js/main.js?v=${ASSET_VERSION}" defer></script>

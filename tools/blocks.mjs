@@ -3,7 +3,7 @@
  * Каждая функция возвращает готовый HTML-фрагмент.
  */
 
-import { site, services, steps, advantages, videoProjects, legalRevision } from "./site.data.mjs";
+import { site, services, steps, advantages, videoProjects, legalRevision, production } from "./site.data.mjs";
 import { icon } from "./layout.mjs";
 
 export function photoImage(photo, { base = "", className = "", loading = "lazy", priority = "auto" } = {}) {
@@ -142,6 +142,9 @@ export function workGallery(groups) {
           <button type="button" data-next aria-label="Следующее фото" aria-controls="gallery-${group.id}">${icon("arrow")}</button>
         </div>
       </div>
+      <nav class="section-jumps" aria-label="Услуги">
+        ${services.filter((s) => s.examples.includes(group.id)).map((s) => `<a href="uslugi/${s.slug}.html">${s.menu}</a>`).join(" ")}
+      </nav>
       <div class="work-gallery" id="gallery-${group.id}">
         ${photos}
       </div>
@@ -249,7 +252,7 @@ export function ctaBlock({ base = "", title = "Обсудить ремонт", n
         ${showContacts ? `<ul class="cta-card__contacts">
           <li>${icon("phone")}<a href="${site.phoneHref}">${site.phone}</a></li>
           <li>${icon("mail")}<a href="mailto:${site.email}">${site.email}</a></li>
-          <li>${icon("pin")}<span>${site.address}</span></li>
+          ${site.address ? `<li>${icon("pin")}<span>${site.address}</span></li>` : ""}
         </ul>` : ""}
       </div>
       <form class="cta-form" id="contact-form" novalidate>
@@ -271,10 +274,10 @@ export function ctaBlock({ base = "", title = "Обсудить ремонт", n
           <input type="checkbox" name="consent_pd" id="cf-consent" required>
           <span>Я даю <a href="${base}legal/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю условия <a href="${base}legal/privacy.html" target="_blank" rel="noopener">Политики конфиденциальности</a></span>
         </label>
-        <label class="consent consent--optional">
+        ${production ? "" : `<label class="consent consent--optional">
           <input type="checkbox" name="consent_ads" id="cf-ads">
           <span>Согласен получать новости и специальные предложения</span>
-        </label>
+        </label>`}
         <input type="hidden" name="consent_ts" id="cf-consent-ts">
         <input type="hidden" name="consent_docs_rev" value="${legalRevision}">
         <button type="submit" class="btn btn--gold btn--full" id="cf-submit" disabled aria-disabled="true">Подготовить письмо</button>

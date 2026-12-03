@@ -175,7 +175,7 @@ if (form) {
     phone.removeAttribute("aria-invalid");
     const subject = form.elements.namedItem("subject")?.value || "Ремонт квартиры";
     const message = [subject, $("#cf-comment").value.trim(), name.value.trim(), phone.value.trim()].filter(Boolean);
-    if ($("#cf-ads").checked) message.push("Согласен получать новости и специальные предложения.");
+    if ($("#cf-ads")?.checked) message.push("Согласен получать новости и специальные предложения.");
     const body = message.join("\r\n");
     $(".mail-draft__body", draft).textContent = body;
     mail.href = address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);

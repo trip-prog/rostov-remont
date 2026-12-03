@@ -59,7 +59,8 @@ for (const file of files) {
     }
 
     const [path, hash] = url.split("#");
-    const target = resolve(dirname(file), path.split("?")[0]);
+    const pathname = path.split("?")[0];
+    const target = resolve(dirname(file), pathname.endsWith("/") ? pathname + "index.html" : pathname);
 
     if (!(await exists(target))) {
       problems.push(`${rel}: ${kind}="${url}" — файла нет (${relative(ROOT, target).replace(/\\/g, "/")})`);
