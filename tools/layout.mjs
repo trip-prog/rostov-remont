@@ -8,7 +8,7 @@ import { site, icons, services, categories, mainNav, legalDocs, production, serv
 
 // Версия ссылок на css/js. Поднимается при изменении стилей или скриптов,
 // чтобы у вернувшихся посетителей не осталась старая версия в кэше.
-export const ASSET_VERSION = "42";
+export const ASSET_VERSION = "44";
 
 /** Иконка в единой обёртке: тонкая линия, наследует цвет текста. */
 export const icon = (name, cls = "") =>
@@ -29,8 +29,8 @@ function head({ title, description, base, canonical, edition, slug }) {
     isPartOf: { "@type": "WebSite", name: site.name, url: siteUrl },
   };
   if (service) schema.mainEntity = {
-    "@type": "Service", name: service.title, areaServed: site.city,
-    provider: { "@type": "Organization", name: site.name, url: siteUrl },
+    "@type": "Service", name: service.title, areaServed: [site.city, site.area],
+    brand: { "@type": "Brand", name: site.name },
   };
   const favicon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d9bc8c"/><path d="M9 22V13l7-5 7 5v9" fill="none" stroke="#292722" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
   return `  <meta charset="UTF-8">
@@ -206,7 +206,7 @@ ${footer(ctx)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<noscript><style>.menu-btn,.cta-form{display:none}.header__inner{height:auto;flex-wrap:wrap;padding-block:12px}.header .nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px}</style></noscript>
+<noscript><style>.menu-btn{display:none}.header__inner{height:auto;flex-wrap:wrap;padding-block:12px}.header .nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px}</style></noscript>
 <script src="${base}js/main.js?v=${ASSET_VERSION}" defer></script>
 </body>
 </html>

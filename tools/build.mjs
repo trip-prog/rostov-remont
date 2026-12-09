@@ -23,7 +23,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const legacy = {
   "uslugi/kuhnya.html": "uslugi/",
-  "uslugi/vannaya.html": "portfolio.html#kvartiry",
   "uslugi/balkon.html": "uslugi/",
 };
 const indexed = new Set();
@@ -161,7 +160,7 @@ function buildHome(edition) {
 ${cinema ? cinemaStudio() : lightStudio()}
 <section class="section home-work" id="objects">
   <div class="container">
-    ${sectionHead({ title: "Квартиры после ремонта", link: { href: "portfolio.html", label: "Все работы" }, row: true })}
+    ${sectionHead({ title: "Наши работы", link: { href: "portfolio.html", label: "Все работы" }, row: true })}
     ${apartmentCards()}
     ${featuredTour()}
     <dialog class="film-player" aria-labelledby="film-title">
@@ -178,7 +177,7 @@ ${cinema ? cinemaStudio() : lightStudio()}
         <div><h3>${s.menu}</h3><p>${["Отделать квартиру от застройщика.", "Заменить отделку, трубы и проводку.", "Освежить стены, полы и потолки."][i]}</p></div>
         ${servicePrice(s)}${icon("arrow")}
       </a>`).join("")}</div>
-    <nav class="section-jumps" aria-label="Другие услуги"><a href="uslugi/index.html#works">Отдельные работы</a><a href="uslugi/index.html">Все услуги</a></nav>
+    <nav class="section-jumps" aria-label="Другие услуги"><a href="uslugi/vannaya.html">Ремонт ванной</a><a href="uslugi/index.html#works">Отдельные работы</a><a href="uslugi/index.html">Все услуги</a></nav>
   </div>
 </section>
 <section class="section fieldwork">
@@ -224,7 +223,7 @@ ${breadcrumbs([
 
 ${groups}
 
-${ctaBlock({ base: "../" })}`;
+${ctaBlock()}`;
 
   return page({ edition,
     title: `Ремонт и отделочные работы в Ростове-на-Дону | ${site.name}`,
@@ -240,7 +239,8 @@ ${ctaBlock({ base: "../" })}`;
 function buildService(s, edition) {
   const examples = s.examples.map((id) => workGroups.find((group) => group.id === id));
   const workLinks = examples.map((group) => `<a href="../portfolio.html#work-${group.id}">${group.title}</a>`);
-  if (["plitka", "santehnika"].includes(s.slug)) {
+  if (s.slug === "vannaya") workLinks.push('<a href="../proekty/belaya-vannaya.html">Ванная со светлой плиткой</a>');
+  if (["plitka", "santehnika", "vannaya"].includes(s.slug)) {
     workLinks.push('<a href="../proekty/dushevaya.html">Душевая с отделкой под дерево</a>');
   }
   if (!workLinks.length) workLinks.push('<a href="../portfolio.html">Фото и видео наших работ</a>');
@@ -264,7 +264,7 @@ ${breadcrumbs([
 ${pageHero({
   title: edition === "light" ? s.title.replace("Электромонтаж", "Электро&shy;монтаж").replace("Сантехническ", "Сан&shy;техническ") : s.title,
   lead: s.lead,
-  facts: s.offers ? s.offers.map((offer) => ({ b: offer.price, s: offer.label })) : [{ b: s.price, s: s.category === "works" ? "единица расчёта уточняется" : "стоимость работ" }],
+  facts: s.offers ? s.offers.map((offer) => ({ b: offer.price, s: offer.label })) : [{ b: s.price, s: "стоимость работ" }],
   photo: s.photo,
   priceHref: s.offers ? `../tseny.html?usluga=${s.slug}#raschet` : "",
   base: "../",
@@ -292,7 +292,7 @@ ${pageHero({
       row: true,
     })}
     ${prices ? priceTable(prices) : `<p>${s.menu} · ${s.price}</p>`}
-    <p class="price-note">${icon("doc")} ${s.category === "works" ? "Единицу расчёта и состав работ уточняем при подготовке сметы." : "Перечень работ и материалов зависит от состояния помещения."}</p>
+    <p class="price-note">${icon("doc")} ${s.offers ? site.materials : "Состав и стоимость работ согласуем после замера."} ${site.disposal}</p>
   </div>
 </section>
 
@@ -316,7 +316,7 @@ ${pageHero({
 
 ${relatedBlock(s.related, "")}
 
-${ctaBlock({ base: "../", title: "Обсудить ремонт", subject: s.menu })}`;
+${ctaBlock({ title: "Обсудить ремонт" })}`;
 
   return page({ edition,
     title: `${s.title} в Ростове-на-Дону | ${site.name}`,
@@ -340,10 +340,10 @@ ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Пор
   <h1>Наши работы</h1>
   <nav class="portfolio-jumps" aria-label="Разделы портфолио"><a class="video-jump" href="#works">Виды работ</a><a class="video-jump" href="#videos">Видеообзоры ${icon("arrow")}</a></nav>
 </div></header>
-<section class="featured-apartments container" id="kvartiry" aria-label="Квартиры после ремонта">
+<section class="featured-apartments container" id="kvartiry" aria-label="Примеры ремонта">
   <h2 class="section__title section__head">Ванные комнаты после ремонта</h2>
   ${apartmentCards({ eager: true })}
-  <nav class="section-jumps" aria-label="Работы в ванной"><a href="uslugi/plitka.html">Укладка плитки</a><a href="uslugi/santehnika.html">Сантехнические работы</a><a href="tseny.html#price-works">Цены на работы</a></nav>
+  <nav class="section-jumps" aria-label="Работы в ванной"><a href="uslugi/vannaya.html">Ремонт ванной</a><a href="uslugi/plitka.html">Укладка плитки</a><a href="uslugi/santehnika.html">Сантехнические работы</a><a href="tseny.html#price-works">Цены на работы</a></nav>
 </section>
 <section class="section section--alt" id="videos"><div class="container">${sectionHead({ title: "Видео готовых квартир" })}${videoGrid()}</div></section>
 <section class="section section--works" id="works"><div class="container">${sectionHead({ title: "Виды работ" })}${workGallery(groups)}</div></section>
@@ -361,7 +361,7 @@ ${breadcrumbs([{ href: "../index.html", label: "Главная" }, { href: "../p
   <h1 class="page-hero__title">${apartment.title}</h1>
   ${film || `<div class="apartment-spread">${shots}</div>`}
   <nav class="section-jumps" aria-label="Услуги и цены">
-    ${film ? '<a href="../uslugi/index.html">Варианты ремонта квартиры</a>' : '<a href="../uslugi/plitka.html">Укладка плитки</a><a href="../uslugi/santehnika.html">Сантехника</a>'}
+    ${film ? '<a href="../uslugi/index.html">Варианты ремонта квартиры</a>' : '<a href="../uslugi/vannaya.html">Ремонт ванной</a><a href="../uslugi/plitka.html">Укладка плитки</a><a href="../uslugi/santehnika.html">Сантехника</a>'}
     <a href="../tseny.html">Цены на ремонт</a>
   </nav>
   <nav class="apartment-bottom" aria-label="Другие работы">
@@ -370,7 +370,7 @@ ${breadcrumbs([{ href: "../index.html", label: "Главная" }, { href: "../p
   </nav>
 </section>
 ${shots ? photoDialog() : ""}
-${ctaBlock({ base, title: "Обсудить похожий ремонт", subject: apartment.title })}`;
+${ctaBlock({ title: "Обсудить похожий ремонт" })}`;
   return page({ edition, base, active: "portfolio", title: `${apartment.title} — ${site.name}`,
     description: apartment.tour?.alt || apartment.photos[0].alt, canonical: SITE_URL + `proekty/${apartment.slug}.html`, body });
 }
@@ -420,7 +420,8 @@ ${pageHero({
       <span id="estimate-label">Стоимость ремонта</span>
       <output id="estimate-total" for="estimate-type estimate-package estimate-area"></output>
       <small id="estimate-detail"></small>
-      <p>Уточним смету после замера.</p>
+      <p><span id="estimate-materials">${site.materials} </span>${site.disposal}</p>
+      <a class="btn estimate__contact" href="#zayavka">Записаться на бесплатный замер</a>
     </div>
   </section>
   <nav class="section-jumps" aria-label="Разделы прайса">${categories.map((c) => `<a href="#price-${c.id}">${c.title}</a>`).join("")}</nav>
@@ -433,7 +434,8 @@ ${tables}
     ${sectionHead({ title: "Как рассчитать стоимость" })}
     ${faqBlock([
       { q: "Как работает калькулятор?", a: "Площадь квартиры умножается на ставку выбранного варианта. Если ставка указана со словом «от», результат показывает начальную стоимость." },
-      { q: "Как сравнить стоимость с материалами и без них?", a: "Укажите одну и ту же площадь и переключите вариант расчёта. Конкретные материалы, объёмы и подготовку основания уточняем по объекту." },
+      { q: "Как сравнить стоимость с материалами и без них?", a: "Укажите одну и ту же площадь и переключите вариант расчёта. В цену с материалами включены черновые и чистовые материалы." },
+      { q: "Какие условия замера, оплаты и гарантии?", a: site.terms },
     ])}
     <nav class="section-jumps" aria-label="Примеры ремонта"><a href="portfolio.html#videos">Видео квартир после ремонта</a><a href="portfolio.html#kvartiry">Отделка ванных комнат</a></nav>
   </div>
@@ -458,13 +460,13 @@ function buildAbout(edition) {
     { t: "Сначала разбираемся в задаче", d: "Обсуждаем планировку, привычки и бюджет. Например, где будет рабочий стол, сколько розеток нужно на кухне и что делать со старой отделкой." },
     { t: "Записываем договорённости", d: "В смете фиксируем объём работ, материалы и стоимость. Если планы меняются, сначала согласуем новую задачу и её цену." },
     { t: "Показываем то, что будет скрыто", d: "В портфолио можно увидеть проводку и трубы до отделки." },
-    { t: "Принимаем работу вместе", d: "Проходим по помещениям, проверяем отделку, свет и сантехнику." },
+    { t: "Принимаем работу вместе", d: "Проверяем отделку, свет и сантехнику. Каждая работа оплачивается после выполнения. Гарантия на работы — 1 год." },
   ];
   const body = `
-${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "О компании" }])}
+${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "О нас" }])}
 ${pageHero({
   title: `Команда «${site.name}»`,
-  lead: `С ${site.since} года мы строим частные дома, проектируем и ремонтируем квартиры, дома и коммерческие помещения. За плечами нашей команды мастеров и дизайнеров десятки готовых объектов. Ведём каждый от первых чертежей до приёмки.`,
+  lead: `С ${site.since} года мы строим частные дома, проектируем и ремонтируем квартиры, дома и коммерческие помещения. За плечами нашей команды мастеров и дизайнеров десятки готовых объектов. Исполнитель работ — самозанятый. ${site.region}`,
   photo: walls.photos[1],
 })}
 <section class="section section--alt">
@@ -481,7 +483,7 @@ ${pageHero({
 </section>
 ${ctaBlock({ title: "Обсудить ремонт" })}`;
   return page({ edition,
-    title: `О компании — как работает ${site.name}`,
+    title: `О нас — как работает ${site.name}`,
     description: `Как мы обсуждаем ремонт, согласуем смету, показываем скрытые работы и принимаем результат. Фотографии работ ${site.name} в Ростове-на-Дону.`,
     active: "o-kompanii", canonical: SITE_URL + "o-kompanii.html", body,
   });
@@ -493,18 +495,9 @@ function buildContacts(edition) {
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Контакты" }])}
 ${pageHero({ title: "Контакты", lead: "", cta: false })}
 <div class="container contact-layout">
-${site.email ? `<section class="section section--contact-details">
-  <div class="container">
-    <ul class="contact-grid">
-      <li class="contact-card"><h2>Позвонить</h2><p class="contact-card__value"><a href="${site.phoneHref}">${site.phone}</a></p><p class="contact-card__note">${site.hours}</p></li>
-      <li class="contact-card"><h2>Написать</h2><p class="contact-card__value"><a href="mailto:${site.email}">${site.email}</a></p><p class="contact-card__note">Можно приложить план квартиры</p></li>
-      ${site.address ? `<li class="contact-card"><h2>Встретиться</h2><p class="contact-card__value">${site.address}</p><p class="contact-card__note">По предварительной договорённости</p></li>` : ""}
-    </ul>
-  </div>
-</section>` : ""}
-${ctaBlock({ title: site.email ? "Письмо о ремонте" : site.city, note: site.email ? "" : "Телефон и почта появятся после подтверждения.", showContacts: false })}
+${ctaBlock({ title: "Записаться на замер" })}
 </div>`;
-  return page({ edition, title: `Контакты — ${site.name}, Ростов-на-Дону`, description: !site.email ? `Контакты ${site.name} в Ростове-на-Дону.` : `Телефон, почта и форма обращения ${site.name}. Обсудите ремонт квартиры в Ростове-на-Дону.`, active: "kontakty", canonical: SITE_URL + "kontakty.html", body });
+  return page({ edition, title: `Контакты — ${site.name}, Ростов-на-Дону`, description: `Телефон и почта ${site.name}. ${site.region} Запишитесь на бесплатный замер.`, active: "kontakty", canonical: SITE_URL + "kontakty.html", body });
 }
 
 /* ================= ПРОВЕРКИ ================= */
@@ -565,7 +558,7 @@ async function buildProduction() {
   for (const { href, label } of legalDocs) {
     let html = await readFile(join(ROOT, href), "utf8");
     if (preview) {
-      html = html.replace(/<main\b[\s\S]*<\/body>/, `<main class="lp-wrap"><h1>${label}</h1><p>Документ на согласовании.</p></main></body>`);
+      if (href !== "legal/terms.html") html = html.replace(/<main\b[\s\S]*<\/body>/, `<main class="lp-wrap"><h1>${label}</h1><p>Документ на согласовании.</p></main></body>`);
     } else if (/data-demo-legal|Иванов Иван Иванович|616512345678|321619600123456|310-10-90|Стачки, д\. 20/i.test(html) ||
         (host !== "rostov-remont.ru" && html.includes("rostov-remont.ru"))) {
       throw new Error(`Согласуйте документ ${href} для рабочего сайта.`);

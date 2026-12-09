@@ -86,11 +86,11 @@ assert.equal(dialog.open, false);
 assert.equal(photo.focused, true);
 console.log(`${photos.length} photographs; filters, hashes, album navigation and focus return passed.`);
 
-// Phone validation accepts familiar local formats without locking the caret.
-const phoneCheck = runInNewContext(js.slice(js.indexOf("const phoneDigits ="), js.indexOf("const phoneInput =")) + "phoneValid");
-for (const value of ["+7 (999) 123-45-67", "8 999 123 45 67", "9991234567"]) assert.equal(phoneCheck(value), true, value);
-for (const value of ["", "123", "+7 999 123-45-678", "abc9991234567", "69991234567"]) assert.equal(phoneCheck(value), false, value);
-console.log("Phone input: local formats and invalid values passed.");
+// The contact section is useful with JavaScript disabled, too.
+assert.match(html, /href="tel:\+\d+" data-contact-phone/);
+assert.match(html, /href="https:\/\/t\.me\/\+\d+"/);
+assert.match(html, /data-copy-max hidden/);
+assert.doesNotMatch(html, /id="contact-form"/);
 
 // Execute the same compact room-assembly controller used on the homepage.
 const stageFrames = Array.from({ length: 6 }, (_, i) => Object.assign(node({ note: `Detail ${i}` }), { alt: `Stage ${i}` }));

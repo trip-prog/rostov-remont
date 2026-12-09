@@ -109,80 +109,24 @@ if (drawer && overlay && openBtn) {
   });
 }
 
-/* Ввод без маски: можно вставить номер и свободно исправить любую цифру. */
-const phoneDigits = (value) => value.trim().replace(/[\s()+.\-]/g, "").replace(/^8(?=\d{10}$)/, "7");
-const phoneValid = (value) => /^(?:7\d{10}|\d{10})$/.test(phoneDigits(value));
-const phoneInput = $("#cf-phone");
-phoneInput?.addEventListener("input", () => {
-  phoneInput.removeAttribute("aria-invalid");
-  $("#cf-phone-error").textContent = "";
-});
-
-/* ===== Письмо о ремонте ===== */
-const form = $("#contact-form");
-if (form) {
-  const consent = $("#cf-consent");
-  const submit = $("#cf-submit");
-  const consentRow = consent.closest(".consent");
-  const draft = $(".mail-draft", form);
-  const mail = $("#cf-mail");
-  const address = mail.getAttribute("href").split("?")[0];
-  form.addEventListener("input", () => {
-    draft.hidden = true;
-    submit.hidden = false;
-    mail.setAttribute("href", address);
-    $(".mail-draft__body", draft).textContent = "";
-  });
-
-  // Кнопка выглядит заблокированной, пока не отмечено согласие на обработку
-  // ПДн. Настоящий disabled не подходит: с него не приходят события, и
-  // объяснить человеку причину было бы нечем — держим блокировку в submit.
-  const syncConsent = () => {
-    submit.setAttribute("aria-disabled", String(!consent.checked));
-    if (consent.checked) consentRow.classList.remove("is-hint");
-  };
-  consent.addEventListener("change", syncConsent);
-  syncConsent();
-  submit.disabled = false;
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    if (!consent.checked) {
-      consentRow.classList.add("is-hint");
-      consentRow.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
-      consent.focus();
-      return;
+const copyMax = $("[data-copy-max]");
+if (copyMax) {
+  const phone = $("[data-contact-phone]");
+  copyMax.hidden = false;
+  copyMax.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(phone.getAttribute("href").slice(4));
+      showToast("Номер скопирован. Вставьте его в поиск MAX.");
+    } catch {
+      const selection = window.getSelection();
+      if (selection) {
+        const range = document.createRange();
+        range.selectNodeContents(phone);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      showToast("Скопируйте номер телефона вручную и вставьте в поиск MAX.");
     }
-
-    const name = $("#cf-name");
-    if (!name.value.trim()) {
-      showToast("Укажите ваше имя.");
-      name.focus();
-      return;
-    }
-    const phone = $("#cf-phone");
-    const error = $("#cf-phone-error");
-    if (!phoneValid(phone.value)) {
-      error.textContent = "Проверьте номер: например, +7 999 123-45-67.";
-      phone.setAttribute("aria-invalid", "true");
-      phone.focus();
-      return;
-    }
-
-    $("#cf-consent-ts").value = new Date().toISOString();
-    error.textContent = "";
-    phone.removeAttribute("aria-invalid");
-    const subject = form.elements.namedItem("subject")?.value || "Ремонт квартиры";
-    const message = [subject, $("#cf-comment").value.trim(), name.value.trim(), phone.value.trim()].filter(Boolean);
-    message.push("Даю согласие на обработку персональных данных для ответа на обращение.",
-      "Редакция согласия " + form.elements.namedItem("consent_docs_rev").value + ", " + $("#cf-consent-ts").value);
-    const body = message.join("\r\n");
-    $(".mail-draft__body", draft).textContent = body;
-    mail.href = address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    draft.hidden = false;
-    submit.hidden = true;
-    mail.focus();
   });
 }
 
@@ -322,6 +266,7 @@ if (estimate) {
     const amount = Math.round(size * offer.rate);
     const valid = area.validity.valid && size > 0 && Number.isSafeInteger(amount);
     area.setAttribute("aria-invalid", String(!valid && area.value !== ""));
+    $("#estimate-materials").hidden = offer.kind !== "materials";
     label.textContent = offer.kind === "materials" ? "Стоимость с материалами" : "Стоимость работ";
     total.textContent = valid ? `${offer.from ? "от " : ""}${format.format(amount)} ₽` : "Укажите площадь";
     detail.textContent = valid ? `${format.format(size)} м² × ${format.format(offer.rate)} ₽/м²` : "Введите положительное число в м².";

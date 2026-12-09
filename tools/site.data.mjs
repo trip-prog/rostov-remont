@@ -23,16 +23,20 @@ function primaryAddress() {
 export const siteUrl = primaryAddress();
 export const preview = production && new URL(siteUrl).hostname.endsWith(".test");
 
-// После согласования заполнить phone, phoneHref, email, hours и address (может быть пустым).
-const approvedContacts = null;
-if (production && !preview && (!approvedContacts?.phone || !approvedContacts.phoneHref ||
-    !approvedContacts.email || approvedContacts.email === "info@rostov-remont.ru" ||
-    approvedContacts.phoneHref === "tel:+78633101090")) {
-  throw new Error("Для запуска согласуйте рабочий телефон и почту. Для локальной проверки используйте домен .test.");
-}
+const contactNumber = "+79287554559";
+
 export const site = {
   name: brandName, city: "Ростов-на-Дону", since: 2020,
-  ...(production && !preview ? approvedContacts : {}),
+  phone: "+7 (928) 755-45-59",
+  phoneHref: `tel:${contactNumber}`,
+  telegramHref: `https://t.me/${contactNumber}`,
+  email: "Lukashov-d@list.ru",
+  hours: "08:00–18:00",
+  area: "Ростовская область в радиусе 100 км от Ростова-на-Дону",
+  region: "Работаем в Ростове-на-Дону и в Ростовской области в радиусе 100 км от города.",
+  materials: "Цена с материалами включает черновые и чистовые материалы.",
+  disposal: "Вывоз мусора оплачивается отдельно.",
+  terms: "Замер бесплатный. Оплата после каждой выполненной работы. Гарантия на работы — 1 год.",
   baseTitle: `Ремонт квартир под ключ в Ростове-на-Дону | ${brandName}`,
 };
 
@@ -150,8 +154,8 @@ const album = Object.fromEntries(workGroups.map((group) => [group.id, group.phot
 
 /* ===== Категории меню ===== */
 export const categories = [
-  { id: "turnkey", title: "Ремонт под ключ", note: "Стоимость за работу и с материалами" },
-  { id: "works", title: "Отдельные виды работ", note: "Единицу расчёта и состав работ уточняем при подготовке сметы." },
+  { id: "turnkey", title: "Ремонт под ключ", note: site.materials },
+  { id: "works", title: "Отдельные виды работ", note: site.disposal },
 ];
 
 /**
@@ -170,12 +174,15 @@ function apartmentPrice({ work, materials, materialsFrom = false }) {
   return { offers, price: offers[0].price };
 }
 
-// Единицы отдельных операций требуют подтверждения. Суммы взяты из прайса компании.
+// Согласованные расценки отдельных работ.
 const workRates = {
-  shtukaturka: 500, plitka: 2200, elektrika: 400, santehnika: 4800,
-  potolki: 650, poly: 650, demontazh: 350,
+  shtukaturka: [500, "м²"], plitka: [2200, "м²"], elektrika: [400, "точка"],
+  santehnika: [4800, "точка"], potolki: [650, "м²"], poly: [650, "м²"], demontazh: [350, "м²"],
 };
-const workPrice = (slug) => money(workRates[slug]);
+const workPrice = (slug) => {
+  const [amount, unit] = workRates[slug];
+  return unit === "точка" ? `${money(amount)} за точку` : `${money(amount)} / ${unit}`;
+};
 
 export const services = [
   /* ---------- Под ключ ---------- */
@@ -260,6 +267,26 @@ export const services = [
     related: ["kapitalnyy-remont", "elektrika", "poly"],
   },
   {
+    slug: "vannaya",
+    title: "Ремонт ванной комнаты",
+    menu: "Ремонт ванной",
+    category: "turnkey",
+    icon: "tile",
+    price: "по смете",
+    photo: album.tile[2],
+    lead: "Можно заказать ремонт только ванной комнаты. На бесплатном замере обсудим, что оставить, где поставить сантехнику и как уложить плитку.",
+    examples: ["tile", "bath-process"],
+    includes: [
+      { t: "Демонтаж", d: "Определим, какую отделку и сантехнику снять. Вывоз мусора посчитаем отдельно." },
+      { t: "Сантехника", d: "Согласуем расположение ванны или душа, раковины и точек подключения." },
+      { t: "Отделка", d: "Уточним подготовку стен и пола, гидроизоляцию и раскладку плитки." },
+    ],
+    faq: [
+      { q: "Сколько стоит отремонтировать только ванную?", a: "Стоимость зависит от объёма демонтажа, состояния труб и выбранной отделки. После замера составим смету на ванную. Калькулятор на сайте рассчитан на ремонт всей квартиры." },
+    ],
+    related: ["plitka", "santehnika", "demontazh"],
+  },
+  {
     slug: "kommercheskiy",
     title: "Ремонт коммерческих помещений",
     menu: "Коммерческие помещения",
@@ -319,7 +346,7 @@ export const services = [
     faq: [
       { q: "Что показать до начала работ?", a: "Размеры помещения и плитки, расположение ванны или душевой и желаемый рисунок." },
     ],
-    related: ["poly", "santehnika", "shtukaturka"],
+    related: ["vannaya", "santehnika", "shtukaturka"],
   },
   {
     slug: "elektrika",
@@ -359,7 +386,7 @@ export const services = [
     faq: [
       { q: "Что показать для расчёта?", a: "Расположение стояков, перечень приборов и план санузла. Разводку и установку приборов уточняем отдельно." },
     ],
-    related: ["plitka", "kapitalnyy-remont", "elektrika"],
+    related: ["plitka", "vannaya", "elektrika"],
   },
   {
     slug: "potolki",
@@ -403,13 +430,13 @@ export const services = [
   },
   {
     slug: "demontazh",
-    title: "Демонтаж и вывоз",
-    menu: "Демонтаж и вывоз",
+    title: "Демонтажные работы",
+    menu: "Демонтаж",
     category: "works",
     icon: "hammer",
     price: workPrice("demontazh"),
     photo: null,
-    lead: "Перед демонтажем отмечаем, какие покрытия и конструкции снимаем, а какие сохраняем. Вывоз обсуждаем с учётом объёма мусора.",
+    lead: "Перед демонтажем отмечаем, какие покрытия и конструкции снимаем, а какие сохраняем. Вывоз мусора оплачивается отдельно.",
     examples: [],
     includes: [
       { t: "Подготовка", d: "Определить границы работ и защитить сохраняемую отделку." },
@@ -417,7 +444,7 @@ export const services = [
       { t: "Мусор", d: "Уточнить упаковку, вынос и транспортировку." },
     ],
     faq: [
-      { q: "Что входит в стоимость вывоза?", a: "Состав и стоимость вывоза уточняются по объёму мусора, этажу и доступу к объекту." },
+      { q: "Входит ли вывоз мусора в цену демонтажа?", a: "Нет. Стоимость вывоза согласуем отдельно с учётом объёма мусора и условий на объекте." },
     ],
     related: ["kapitalnyy-remont", "poly", "kommercheskiy"],
   },
@@ -443,16 +470,13 @@ export const legalDocs = [
   { href: "legal/cookie.html", label: "Файлы cookie" },
 ];
 
-/* Дата редакции документов в форме. */
-export const legalRevision = "04.12.2026";
-
 /* ===== Этапы работы ===== */
 export const steps = [
-  { t: "Заявка и замер", d: "Обсуждаем состояние помещения и снимаем размеры." },
+  { t: "Бесплатный замер", d: "Обсуждаем состояние помещения и снимаем размеры." },
   { t: "Смета и договор", d: "Согласуем перечень работ, стоимость и порядок оплаты." },
   { t: "Подготовка", d: "Уточняем размеры, материалы и последовательность работ." },
-  { t: "Работы на объекте", d: "Выполняем работы по согласованному плану." },
-  { t: "Приёмка", d: "Проверяем готовую работу вместе с вами." },
+  { t: "Работы на объекте", d: "Вы оплачиваете каждую работу после её выполнения." },
+  { t: "Приёмка", d: "Проверяем результат вместе с вами. Гарантия на работы — 1 год." },
 ];
 
 /* ===== Преимущества (используются на нескольких страницах) ===== */
@@ -469,6 +493,6 @@ export const mainNav = [
   { href: "uslugi/index.html", label: "Услуги" },
   { href: "portfolio.html", label: "Работы" },
   { href: "tseny.html", label: "Цены" },
-  { href: "o-kompanii.html", label: "О компании" },
+  { href: "o-kompanii.html", label: "О нас" },
   { href: "kontakty.html", label: "Контакты" },
 ];
