@@ -30,6 +30,7 @@ function head({ title, description, base, canonical, edition, slug }) {
   };
   if (service) schema.mainEntity = {
     "@type": "Service", name: service.title, areaServed: [site.city, site.area],
+    provider: { "@type": "Person", name: site.owner, url: siteUrl + "kontakty.html" },
     brand: { "@type": "Brand", name: site.name },
   };
   const favicon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d9bc8c"/><path d="M9 22V13l7-5 7 5v9" fill="none" stroke="#292722" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
@@ -148,7 +149,7 @@ function footer(ctx) {
       ${site.phone ? `<div class="footer__contacts">
         <a href="${site.phoneHref}" class="footer__phone">${site.phone}</a>
         <a href="mailto:${site.email}">${site.email}</a>
-        ${site.address ? `<span>${site.address}</span>` : ""}
+        <a href="${base}kontakty.html">${site.owner}</a>
         <span>${site.hours || ""}</span>
       </div>` : ""}
     </div>

@@ -466,7 +466,7 @@ function buildAbout(edition) {
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "О нас" }])}
 ${pageHero({
   title: `Команда «${site.name}»`,
-  lead: `С ${site.since} года мы строим частные дома, проектируем и ремонтируем квартиры, дома и коммерческие помещения. За плечами нашей команды мастеров и дизайнеров десятки готовых объектов. Исполнитель работ — самозанятый. ${site.region}`,
+  lead: `С ${site.since} года мы строим частные дома, проектируем и ремонтируем квартиры, дома и коммерческие помещения. За плечами нашей команды мастеров и дизайнеров десятки готовых объектов. Исполнитель по договору — самозанятый ${site.owner}. ${site.region}`,
   photo: walls.photos[1],
 })}
 <section class="section section--alt">
@@ -493,7 +493,7 @@ ${ctaBlock({ title: "Обсудить ремонт" })}`;
 function buildContacts(edition) {
   const body = `
 ${breadcrumbs([{ href: "index.html", label: "Главная" }, { label: "Контакты" }])}
-${pageHero({ title: "Контакты", lead: "", cta: false })}
+${pageHero({ title: "Контакты", lead: `Самозанятый ${site.owner}`, cta: false })}
 <div class="container contact-layout">
 ${ctaBlock({ title: "Записаться на замер" })}
 </div>`;
@@ -555,10 +555,10 @@ async function buildProduction() {
   const output = join(directory, "public");
   const host = new URL(SITE_URL).hostname;
   const legalPages = new Map();
-  for (const { href, label } of legalDocs) {
+  for (const { href } of legalDocs) {
     let html = await readFile(join(ROOT, href), "utf8");
     if (preview) {
-      if (href !== "legal/terms.html") html = html.replace(/<main\b[\s\S]*<\/body>/, `<main class="lp-wrap"><h1>${label}</h1><p>Документ на согласовании.</p></main></body>`);
+      html = html.replace(/<p data-hosting>.*?<\/p>/, "<p>Страницы открыты на локальном сервере для проверки перед публикацией.</p>");
     } else if (/data-demo-legal|Иванов Иван Иванович|616512345678|321619600123456|310-10-90|Стачки, д\. 20/i.test(html) ||
         (host !== "rostov-remont.ru" && html.includes("rostov-remont.ru"))) {
       throw new Error(`Согласуйте документ ${href} для рабочего сайта.`);

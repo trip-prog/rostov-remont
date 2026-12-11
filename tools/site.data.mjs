@@ -26,6 +26,7 @@ export const preview = production && new URL(siteUrl).hostname.endsWith(".test")
 const contactNumber = "+79287554559";
 
 export const site = {
+  owner: "Даниил Андреевич Лукашов",
   name: brandName, city: "Ростов-на-Дону", since: 2020,
   phone: "+7 (928) 755-45-59",
   phoneHref: `tel:${contactNumber}`,
@@ -465,7 +466,7 @@ export const videoProjects = [
 /* ===== Юридические документы (152-ФЗ) ===== */
 export const legalDocs = [
   { href: "legal/privacy.html", label: "Политика конфиденциальности" },
-  { href: "legal/consent.html", label: "Согласие на обработку данных" },
+  { href: "legal/consent.html", label: "Обращения и согласие" },
   { href: "legal/terms.html", label: "Пользовательское соглашение" },
   { href: "legal/cookie.html", label: "Файлы cookie" },
 ];
